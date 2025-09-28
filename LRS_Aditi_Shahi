@@ -1,0 +1,49 @@
+#include <stdio.h>
+#include <string.h>
+#define MAX 100
+
+int LRS(char str[], char lrsStr[]) {
+    int n = strlen(str);
+    int dp[MAX][MAX];
+
+    for (int i = 0; i <= n; i++) {
+        for (int j = 0; j <= n; j++) {
+            if (i == 0 || j == 0)
+                dp[i][j] = 0;
+            else if (str[i - 1] == str[j - 1] && i != j)
+                dp[i][j] = 1 + dp[i - 1][j - 1];
+            else
+                dp[i][j] = (dp[i - 1][j] > dp[i][j - 1]) ? dp[i - 1][j] : dp[i][j - 1];
+        }
+    }
+
+    int index = dp[n][n];
+    lrsStr[index] = '\0';
+
+    int i = n, j = n;
+    while (i > 0 && j > 0) {
+        if (str[i - 1] == str[j - 1] && i != j) {
+            lrsStr[index - 1] = str[i - 1];
+            i--; j--; index--;
+        } else if (dp[i - 1][j] > dp[i][j - 1])
+            i--;
+        else
+            j--;
+    }
+
+    return dp[n][n];
+}
+
+int main() {
+    char str[] = "AABEBCDD";
+    char lrsStr[MAX];
+
+    int length = LRS(str, lrsStr);
+
+    printf("String 1 : %s\n", str);
+    printf("String 2 : %s\n", str);
+    printf("Longest Repeated Subsequence = %s\n", lrsStr);
+    printf("Length of LRS = %d\n", length);
+
+    return 0;
+}
